@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>4.NBT.5 Math Vocab Master</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            overflow-x: hidden;
+            touch-action: manipulation; /* Improves touch response on tablets */
+        }
+        h1, h2, h3, .brand-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* 3D Flip Card Styles */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flip-card-inner.flipped {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .flip-card-front {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+        }
+        .flip-card-back {
+            background-color: white;
+            color: #1f2937;
+            transform: rotateY(180deg);
+            border: 2px solid #3b82f6;
+        }
+
+        /* Status Banner Transition */
+        #status-banner {
+            transition: background-color 0.5s ease, height 0.3s ease;
+        }
+
+        /* Confetti Animation */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            animation: fall linear forwards;
+            z-index: 100;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+
+        /* Tablet Specific Tweaks */
+        .btn-touch {
+            min-height: 48px; /* Minimum touch target size */
+            active: scale-95;
+            transition: transform 0.1s;
+        }
+        .btn-touch:active {
+            transform: scale(0.95);
+        }
+        
+        /* Volume Button Pulse */
+        .vol-btn:active {
+            transform: scale(0.9);
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col">
+
+    <!-- Teacher Status Banner -->
+    <div id="status-banner" class="w-full bg-yellow-400 text-white p-4 shadow-md flex justify-between items-center transition-colors duration-500 z-50">
+        <div class="flex items-center gap-3">
+            <div id="status-icon" class="text-2xl bg-white/20 p-2 rounded-full">
+                <i class="fas fa-meh"></i>
+            </div>
+            <div>
+                <h2 class="text-lg font-bold uppercase tracking-wider">Teacher Tracker</h2>
+                <p id="status-text" class="text-sm font-semibold opacity-90">Status: Learning (Keep Practicing!)</p>
+            </div>
+        </div>
+        <div class="text-right">
+            <div class="text-xs opacity-80">Mastery Score</div>
+            <div id="score-display" class="text-2xl font-bold">0%</div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col p-4 max-w-4xl mx-auto w-full relative overflow-y-auto">
+        
+        <!-- Navigation Tabs -->
+        <nav class="flex justify-center gap-4 mb-6">
+            <button onclick="switchView('practice')" id="nav-practice" class="btn-touch px-6 py-2 rounded-full font-bold bg-blue-600 text-white shadow-lg border-b-4 border-blue-800">
+                <i class="fas fa-layer-group mr-2"></i> Practice
+            </button>
+            <button onclick="switchView('test')" id="nav-test" class="btn-touch px-6 py-2 rounded-full font-bold bg-white text-gray-600 shadow-lg border-b-4 border-gray-300">
+                <i class="fas fa-clipboard-check mr-2"></i> Test
+            </button>
+            <button onclick="switchView('rewards')" id="nav-rewards" class="btn-touch px-6 py-2 rounded-full font-bold bg-white text-gray-600 shadow-lg border-b-4 border-gray-300">
+                <i class="fas fa-trophy mr-2"></i> Badges
+            </button>
+        </nav>
+
+        <!-- VIEW: PRACTICE (Flashcards) -->
+        <div id="view-practice" class="flex flex-col items-center flex-grow transition-opacity duration-300">
+            <div class="perspective-1000 w-full max-w-md h-80 mb-6">
+                <div id="flashcard" class="flip-card-inner" onclick="flipCard()">
+                    <!-- Front -->
+                    <div class="flip-card-front p-6 relative">
+                        <!-- TTS Button Front -->
+                        <button class="vol-btn absolute top-4 right-4 text-white/90 hover:text-white bg-white/20 hover:bg-white/30 rounded-full w-10 h-10 flex items-center justify-center z-10 transition-colors" 
+                                onclick="event.stopPropagation(); speak(document.getElementById('card-term').innerText)">
+                            <i class="fas fa-volume-up text-lg"></i>
+                        </button>
+                        
+                        <i class="fas fa-lightbulb text-4xl mb-4 text-yellow-300 opacity-80"></i>
+                        <h2 id="card-term" class="text-4xl font-bold">Start</h2>
+                        <p class="mt-4 text-sm opacity-75">(Tap to flip)</p>
+                    </div>
+                    
+                    <!-- Back -->
+                    <div class="flip-card-back p-6 relative">
+                         <!-- TTS Button Back -->
+                         <button class="vol-btn absolute top-4 right-4 text-blue-500 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-full w-10 h-10 flex items-center justify-center z-10 transition-colors" 
+                                 onclick="event.stopPropagation(); speak(document.getElementById('card-definition').innerText + '. For example: ' + document.getElementById('card-example').innerText)">
+                            <i class="fas fa-volume-up text-lg"></i>
+                        </button>
+
+                        <div class="absolute top-4 left-4 text-blue-500 text-xl"><i class="fas fa-info-circle"></i></div>
+                        <p id="card-definition" class="text-xl font-semibold leading-relaxed">Click 'Next' to begin studying!</p>
+                        <div id="card-example" class="mt-4 p-3 bg-blue-50 rounded-lg text-blue-800 font-mono text-lg"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-6 w-full max-w-md justify-center mt-auto mb-4">
+                <button onclick="prevCard()" class="btn-touch flex-1 bg-gray-200 text-gray-700 py-4 rounded-xl font-bold shadow-md hover:bg-gray-300">
+                    <i class="fas fa-arrow-left"></i> Prev
+                </button>
+                <button onclick="nextCard()" class="btn-touch flex-1 bg-blue-600 text-white py-4 rounded-xl font-bold shadow-md hover:bg-blue-700 border-b-4 border-blue-800">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+            
+            <p class="text-gray-500 text-sm">Card <span id="card-counter">0</span> / <span id="card-total">0</span></p>
+        </div>
+
+        <!-- VIEW: TEST (Quiz) -->
+        <div id="view-test" class="hidden flex-col items-center flex-grow w-full">
+            <div id="quiz-container" class="w-full max-w-xl bg-white rounded-2xl shadow-xl p-6 border-2 border-gray-100">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-xl font-bold text-gray-700">Question <span id="quiz-q-num">1</span></h2>
+                    <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-bold">Points: <span id="quiz-score">0</span></span>
+                </div>
+
+                <div class="mb-8 text-center relative">
+                    <button class="vol-btn absolute -top-2 right-0 text-gray-400 hover:text-blue-500 w-8 h-8 flex items-center justify-center" 
+                            onclick="speak(document.getElementById('quiz-question').innerText)">
+                        <i class="fas fa-volume-up text-lg"></i>
+                    </button>
+                    <h3 id="quiz-question" class="text-2xl font-bold text-gray-800 mb-2 px-6">Question goes here?</h3>
+                </div>
+
+                <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options injected by JS -->
+                </div>
+
+                <div id="quiz-feedback" class="hidden mt-6 p-4 rounded-lg text-center font-bold text-lg animate-bounce"></div>
+            </div>
+            
+            <button onclick="resetQuiz()" class="mt-8 text-gray-500 underline text-sm">Restart Test</button>
+        </div>
+
+        <!-- VIEW: REWARDS -->
+        <div id="view-rewards" class="hidden flex-col items-center flex-grow w-full">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">My Trophy Case</h2>
+            <p class="text-gray-600 mb-8">Earn badges by studying and scoring high on tests!</p>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-6 w-full max-w-2xl">
+                <!-- Badge 1 -->
+                <div id="badge-studier" class="bg-white p-6 rounded-2xl shadow-lg border-2 border-gray-200 flex flex-col items-center opacity-50 filter grayscale transition-all duration-500">
+                    <i class="fas fa-book-reader text-4xl text-blue-500 mb-3"></i>
+                    <h3 class="font-bold text-gray-800">Review Rookie</h3>
+                    <p class="text-xs text-center text-gray-500 mt-1">Review all cards</p>
+                </div>
+                <!-- Badge 2 -->
+                <div id="badge-bronze" class="bg-white p-6 rounded-2xl shadow-lg border-2 border-gray-200 flex flex-col items-center opacity-50 filter grayscale transition-all duration-500">
+                    <i class="fas fa-medal text-4xl text-orange-400 mb-3"></i>
+                    <h3 class="font-bold text-gray-800">Solid Start</h3>
+                    <p class="text-xs text-center text-gray-500 mt-1">Score > 50%</p>
+                </div>
+                <!-- Badge 3 -->
+                <div id="badge-silver" class="bg-white p-6 rounded-2xl shadow-lg border-2 border-gray-200 flex flex-col items-center opacity-50 filter grayscale transition-all duration-500">
+                    <i class="fas fa-medal text-4xl text-gray-400 mb-3"></i>
+                    <h3 class="font-bold text-gray-800">Math Star</h3>
+                    <p class="text-xs text-center text-gray-500 mt-1">Score > 80%</p>
+                </div>
+                 <!-- Badge 4 -->
+                 <div id="badge-gold" class="bg-white p-6 rounded-2xl shadow-lg border-2 border-gray-200 flex flex-col items-center opacity-50 filter grayscale transition-all duration-500">
+                    <i class="fas fa-crown text-4xl text-yellow-500 mb-3"></i>
+                    <h3 class="font-bold text-gray-800">Teacher Helper</h3>
+                    <p class="text-xs text-center text-gray-500 mt-1">Score 100%</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- DATA ---
+        const vocabulary = [
+            {
+                term: "Commutative Property",
+                definition: "Numbers can be multiplied in any order and the product will be the same.",
+                example: "5 times 3 equals 15, and 3 times 5 equals 15",
+                displayExample: "5 × 3 = 15 <br> 3 × 5 = 15",
+                type: "property"
+            },
+            {
+                term: "Identity Property",
+                definition: "Any number multiplied by 1 stays the same.",
+                example: "7 times 1 equals 7",
+                displayExample: "7 × 1 = 7 <br> 12 × 1 = 12",
+                type: "property"
+            },
+            {
+                term: "Zero Property",
+                definition: "Any number multiplied by 0 is equal to 0.",
+                example: "8 times 0 equals 0",
+                displayExample: "8 × 0 = 0 <br> 1,500 × 0 = 0",
+                type: "property"
+            },
+            {
+                term: "Product",
+                definition: "The answer to a multiplication problem.",
+                example: "In 4 times 5 equals 20, 20 is the Product",
+                displayExample: "In 4 × 5 = 20, <br>20 is the Product",
+                type: "vocab"
+            },
+            {
+                term: "Factor",
+                definition: "The numbers that are multiplied together.",
+                example: "In 4 times 5 equals 20, 4 and 5 are Factors",
+                displayExample: "In 4 × 5 = 20, <br>4 and 5 are Factors",
+                type: "vocab"
+            },
+            {
+                term: "Quotient",
+                definition: "The answer to a division problem.",
+                example: "In 12 divided by 3 equals 4, 4 is the Quotient",
+                displayExample: "In 12 ÷ 3 = 4, <br>4 is the Quotient",
+                type: "vocab"
+            },
+            {
+                term: "Dividend",
+                definition: "The number that is being divided into groups.",
+                example: "In 12 divided by 3 equals 4, 12 is the Dividend",
+                displayExample: "In 12 ÷ 3 = 4, <br>12 is the Dividend",
+                type: "vocab"
+            },
+            {
+                term: "Divisor",
+                definition: "The number by which another number is divided.",
+                example: "In 12 divided by 3 equals 4, 3 is the Divisor",
+                displayExample: "In 12 ÷ 3 = 4, <br>3 is the Divisor",
+                type: "vocab"
+            },
+            {
+                term: "Rectangular Array",
+                definition: "An arrangement of objects in equal rows and equal columns to show multiplication.",
+                example: "2 rows of 3 items",
+                displayExample: "● ● ● <br> ● ● ● <br> (2 rows of 3)",
+                type: "model"
+            },
+            {
+                term: "Area Model",
+                definition: "A model using the dimensions of a rectangle to represent multiplication.",
+                example: "A rectangle with height 4 and width 10 plus 2",
+                displayExample: "[   10   ][ 2 ]<br>Height = 4<br>Area = 40 + 8",
+                type: "model"
+            }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentCardIndex = 0;
+        let currentQuizIndex = 0;
+        let quizScore = 0;
+        let cardsViewed = new Set();
+        let totalAttempts = 0;
+        let correctAnswers = 0;
+
+        // --- DOM ELEMENTS ---
+        const banner = document.getElementById('status-banner');
+        const statusText = document.getElementById('status-text');
+        const statusIcon = document.getElementById('status-icon');
+        const scoreDisplay = document.getElementById('score-display');
+        const cardInner = document.getElementById('flashcard');
+        const cardTerm = document.getElementById('card-term');
+        const cardDef = document.getElementById('card-definition');
+        const cardEx = document.getElementById('card-example');
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            loadCard(0);
+            document.getElementById('card-total').innerText = vocabulary.length;
+            updateTeacherStatus();
+        };
+
+        // --- TTS FUNCTION ---
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel current speech to prevent queue buildup
+                window.speechSynthesis.cancel();
+                
+                // Clean text of HTML tags
+                const cleanText = text.replace(/<[^>]*>/g, '').replace(/×/g, 'times').replace(/÷/g, 'divided by');
+                
+                const msg = new SpeechSynthesisUtterance();
+                msg.text = cleanText;
+                msg.lang = 'en-US';
+                msg.rate = 0.9; // Slightly slower for students
+                msg.pitch = 1.1; // Slightly higher pitch for friendlier tone
+                
+                window.speechSynthesis.speak(msg);
+            }
+        }
+
+        // --- NAVIGATION LOGIC ---
+        function switchView(viewName) {
+            // Hide all views
+            ['practice', 'test', 'rewards'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                document.getElementById(`view-${v}`).classList.remove('flex');
+                
+                const btn = document.getElementById(`nav-${v}`);
+                btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-800');
+                btn.classList.add('bg-white', 'text-gray-600', 'border-gray-300');
+            });
+
+            // Show selected view
+            const selectedView = document.getElementById(`view-${viewName}`);
+            selectedView.classList.remove('hidden');
+            selectedView.classList.add('flex');
+
+            // Style active button
+            const activeBtn = document.getElementById(`nav-${viewName}`);
+            activeBtn.classList.remove('bg-white', 'text-gray-600', 'border-gray-300');
+            activeBtn.classList.add('bg-blue-600', 'text-white', 'border-blue-800');
+
+            if(viewName === 'test') {
+                resetQuiz();
+            }
+        }
+
+        // --- PRACTICE MODE LOGIC ---
+        function flipCard() {
+            cardInner.classList.toggle('flipped');
+        }
+
+        function loadCard(index) {
+            // Unflip first
+            cardInner.classList.remove('flipped');
+            
+            setTimeout(() => {
+                const data = vocabulary[index];
+                cardTerm.innerText = data.term;
+                cardDef.innerText = data.definition;
+                // Use displayExample for HTML, keep raw example for TTS
+                cardEx.innerHTML = data.displayExample;
+                
+                // Store text for TTS in hidden attributes or global scope if needed
+                // But our HTML buttons pull directly from innerText which is fine
+                // We'll just patch the example for TTS in the onclick handler in HTML
+                
+                document.getElementById('card-counter').innerText = index + 1;
+                
+                // Track usage for badge
+                cardsViewed.add(index);
+                if(cardsViewed.size === vocabulary.length) {
+                    unlockBadge('badge-studier');
+                }
+            }, 200);
+        }
+
+        function nextCard() {
+            if (currentCardIndex < vocabulary.length - 1) {
+                currentCardIndex++;
+                loadCard(currentCardIndex);
+            } else {
+                currentCardIndex = 0;
+                loadCard(0);
+            }
+        }
+
+        function prevCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                loadCard(currentCardIndex);
+            }
+        }
+
+        // --- TEST MODE LOGIC ---
+        function resetQuiz() {
+            currentQuizIndex = 0;
+            quizScore = 0;
+            correctAnswers = 0; 
+            totalAttempts = 0;
+            document.getElementById('quiz-score').innerText = 0;
+            updateTeacherStatus();
+            loadQuestion();
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-options').classList.remove('hidden');
+        }
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function loadQuestion() {
+            if(currentQuizIndex >= vocabulary.length) {
+                finishQuiz();
+                return;
+            }
+
+            const currentQ = vocabulary[currentQuizIndex];
+            document.getElementById('quiz-q-num').innerText = currentQuizIndex + 1;
+            
+            // Randomly decide if we show Term or Definition
+            const showTerm = Math.random() > 0.5;
+            
+            if(showTerm) {
+                document.getElementById('quiz-question').innerText = `What does "${currentQ.term}" mean?`;
+            } else {
+                document.getElementById('quiz-question').innerText = `Which word matches: "${currentQ.definition}"?`;
+            }
+
+            // Generate Options
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+            
+            let otherOptions = vocabulary.filter(v => v !== currentQ);
+            let incorrect = shuffle(otherOptions).slice(0, 3);
+            let options = shuffle([currentQ, ...incorrect]);
+
+            options.forEach(opt => {
+                const displayText = showTerm ? opt.definition : opt.term;
+                
+                // Container for the option
+                const btnWrapper = document.createElement('div');
+                btnWrapper.className = "w-full flex items-stretch shadow-sm rounded-xl";
+
+                // The selection button
+                const btn = document.createElement('button');
+                btn.className = "flex-grow p-4 text-left bg-blue-50 hover:bg-blue-100 rounded-l-xl border-y-2 border-l-2 border-blue-200 font-semibold transition-colors btn-touch";
+                btn.innerText = displayText;
+                btn.onclick = () => checkAnswer(opt, currentQ, btnWrapper);
+                
+                // The TTS button for the option
+                const ttsBtn = document.createElement('button');
+                ttsBtn.className = "w-12 bg-blue-100 hover:bg-blue-200 text-blue-600 rounded-r-xl border-y-2 border-r-2 border-blue-200 flex items-center justify-center";
+                ttsBtn.innerHTML = '<i class="fas fa-volume-up"></i>';
+                ttsBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    speak(displayText);
+                };
+
+                btnWrapper.appendChild(btn);
+                btnWrapper.appendChild(ttsBtn);
+                optionsContainer.appendChild(btnWrapper);
+            });
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+        }
+
+        function checkAnswer(selected, correct, wrapperElement) {
+            const btnElement = wrapperElement.querySelector('button'); // Get the main button
+            
+            totalAttempts++;
+            const feedback = document.getElementById('quiz-feedback');
+            feedback.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+            
+            // Disable all buttons
+            const wrappers = document.getElementById('quiz-options').querySelectorAll('div');
+            wrappers.forEach(w => w.querySelectorAll('button').forEach(b => b.disabled = true));
+
+            if (selected === correct) {
+                // Correct
+                quizScore += 10;
+                correctAnswers++;
+                btnElement.classList.add('bg-green-200', 'border-green-500');
+                feedback.classList.add('bg-green-100', 'text-green-700');
+                feedback.innerHTML = `<i class="fas fa-check-circle"></i> Correct! <br> <span class="text-sm text-gray-600">Great Job!</span>`;
+                playSound('correct');
+                speak("Correct! Great Job!");
+            } else {
+                // Incorrect
+                btnElement.classList.add('bg-red-200', 'border-red-500');
+                feedback.classList.add('bg-red-100', 'text-red-700');
+                const feedbackText = `Oops! The answer was ${correct.term}`;
+                feedback.innerHTML = `<i class="fas fa-times-circle"></i> Oops! The answer was: <br> <b>${correct.term}</b>`;
+                
+                // Highlight correct one
+                wrappers.forEach(w => {
+                    const b = w.querySelector('button');
+                    if(b.innerText === correct.definition || b.innerText === correct.term) {
+                        b.classList.add('bg-green-200', 'border-green-500');
+                    }
+                });
+                speak(feedbackText);
+            }
+
+            document.getElementById('quiz-score').innerText = quizScore;
+            updateTeacherStatus();
+
+            setTimeout(() => {
+                currentQuizIndex++;
+                loadQuestion();
+            }, 3500); // Increased delay slightly to allow speech to finish
+        }
+
+        function finishQuiz() {
+            const container = document.getElementById('quiz-container');
+            const percent = Math.round((correctAnswers / totalAttempts) * 100) || 0;
+            
+            let msg = "";
+            if (percent === 100) { 
+                msg = "Perfect Score! You are ready to teach others!";
+                createConfetti();
+                unlockBadge('badge-gold');
+                speak("Perfect Score! You are ready to teach others!");
+            } else if (percent >= 80) {
+                msg = "Great job! You've mastered this!";
+                unlockBadge('badge-silver');
+                speak("Great job! You've mastered this!");
+            } else if (percent >= 50) {
+                msg = "Good start. Keep practicing!";
+                unlockBadge('badge-bronze');
+                speak("Good start. Keep practicing!");
+            } else {
+                msg = "Don't give up! Use the Practice mode again.";
+                speak("Don't give up! Use the Practice mode again.");
+            }
+
+            container.innerHTML = `
+                <div class="text-center py-8">
+                    <i class="fas fa-flag-checkered text-6xl text-blue-500 mb-4"></i>
+                    <h2 class="text-3xl font-bold mb-2">Quiz Complete!</h2>
+                    <p class="text-4xl font-bold text-blue-600 mb-4">${percent}%</p>
+                    <p class="text-gray-600 mb-6">${msg}</p>
+                    <button onclick="resetQuiz()" class="btn-touch px-8 py-3 bg-blue-600 text-white rounded-full font-bold shadow-lg">Try Again</button>
+                    <button onclick="switchView('rewards')" class="btn-touch mt-4 px-8 py-3 bg-gray-100 text-gray-600 rounded-full font-bold">See Badges</button>
+                </div>
+            `;
+        }
+
+        // --- TEACHER STATUS BANNER LOGIC ---
+        function updateTeacherStatus() {
+            if (totalAttempts === 0) return;
+
+            const percentage = Math.round((correctAnswers / totalAttempts) * 100);
+            scoreDisplay.innerText = `${percentage}%`;
+
+            // Reset classes
+            banner.classList.remove('bg-red-500', 'bg-yellow-400', 'bg-green-500');
+
+            if (percentage < 50) {
+                // RED
+                banner.classList.add('bg-red-500');
+                statusText.innerText = "Needs Practice - Try the Flashcards!";
+                statusIcon.innerHTML = '<i class="fas fa-exclamation-circle"></i>';
+            } else if (percentage < 80) {
+                // YELLOW
+                banner.classList.add('bg-yellow-400');
+                statusText.innerText = "Doing Alright - Keep going!";
+                statusIcon.innerHTML = '<i class="fas fa-hiking"></i>';
+            } else {
+                // GREEN
+                banner.classList.add('bg-green-500');
+                statusText.innerText = "Expert - Ready to Help Others!";
+                statusIcon.innerHTML = '<i class="fas fa-chalkboard-teacher"></i>';
+            }
+        }
+
+        // --- GAMIFICATION ---
+        function unlockBadge(id) {
+            const badge = document.getElementById(id);
+            if(badge.classList.contains('grayscale')) {
+                badge.classList.remove('opacity-50', 'filter', 'grayscale');
+                badge.classList.add('transform', 'scale-110', 'border-yellow-400');
+                // Brief animation
+                setTimeout(() => badge.classList.remove('scale-110'), 300);
+            }
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const conf = document.createElement('div');
+                conf.classList.add('confetti');
+                conf.style.left = Math.random() * 100 + 'vw';
+                conf.style.backgroundColor = ['#ff0', '#f00', '#0f0', '#00f'][Math.floor(Math.random() * 4)];
+                conf.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 5000);
+            }
+        }
+
+        function playSound(type) {
+            // Placeholder for sound effects
+        }
+
+    </script>
+</body>
+</html>
